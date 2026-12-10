@@ -578,3 +578,283 @@
     width: 100%;
   }
 }
+
+
+/* Navigasi halaman Dashboard Admin */
+.admin-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid #eadfe1;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.admin-tab {
+  flex: 1;
+  min-width: max-content;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #654b52;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-tab:hover {
+  background: #f8eff1;
+  color: #781f35;
+}
+
+.admin-tab.active {
+  background: #781f35;
+  color: #ffffff;
+}
+
+.admin-tab-content {
+  min-height: 300px;
+}
+
+@media (max-width: 600px) {
+  .admin-tabs {
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .admin-tab {
+    padding: 11px 13px;
+    font-size: 12px;
+  }
+}
+
+
+/* ============================= */
+/* PENYEMPURNAAN DASHBOARD ADMIN */
+/* ============================= */
+
+/* Header dashboard */
+.admin-header {
+  padding: 8px 0 22px;
+  border-bottom: 1px solid #eadbd6;
+}
+
+.admin-header h1 {
+  letter-spacing: -0.8px;
+  font-weight: 750;
+}
+
+.admin-back-button {
+  box-shadow: 0 3px 10px rgba(70, 35, 35, 0.05);
+}
+
+.admin-back-button:hover {
+  transform: translateY(-2px);
+}
+
+/* Navigasi menu */
+.admin-tabs {
+  position: sticky;
+  top: 10px;
+  z-index: 10;
+  box-shadow: 0 5px 18px rgba(70, 35, 35, 0.07);
+}
+
+.admin-tab {
+  position: relative;
+  font-weight: 650;
+}
+
+.admin-tab.active {
+  box-shadow: 0 3px 9px rgba(120, 31, 53, 0.18);
+}
+
+.admin-tab:active {
+  transform: scale(0.98);
+}
+
+/* Kartu form */
+.admin-form-card {
+  border: 1px solid #f0e5df;
+  box-shadow: 0 7px 24px rgba(70, 35, 35, 0.06);
+}
+
+.admin-section-heading h2 {
+  letter-spacing: -0.3px;
+}
+
+/* Tombol */
+.admin-primary-button,
+.admin-cancel-button,
+.admin-edit-button,
+.admin-toggle-button,
+.admin-delete-button {
+  transition: all 0.2s ease;
+}
+
+.admin-primary-button:hover,
+.admin-edit-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(120, 31, 53, 0.15);
+}
+
+/* Kartu produk */
+.admin-product-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 24px rgba(70, 35, 35, 0.11);
+}
+
+/* Responsif HP */
+@media (max-width: 600px) {
+  .admin-header {
+    gap: 16px;
+    padding-bottom: 20px;
+  }
+
+  .admin-back-button {
+    width: 100%;
+  }
+
+  .admin-tabs {
+    top: 5px;
+  }
+
+  .admin-tab {
+    flex: 0 0 auto;
+  }
+
+  .admin-form-card {
+    border-radius: 13px;
+  }
+}
+
+/* Menghormati pengaturan gerakan pengguna */
+@media (prefers-reduced-motion: reduce) {
+  .admin-tab,
+  .admin-product-card,
+  .admin-primary-button,
+  .admin-edit-button,
+  .admin-back-button {
+    transition: none;
+  }
+}
+
+
+/* RINGKASAN STATISTIK DASHBOARD */
+
+.admin-stats-section {
+  margin: 28px 0;
+}
+
+.admin-stats-heading {
+  margin-bottom: 16px;
+}
+
+.admin-stats-heading h2 {
+  margin: 0 0 5px;
+  color: #3d3030;
+  font-size: 20px;
+}
+
+.admin-stats-heading p {
+  margin: 0;
+  color: #8b7777;
+  font-size: 13px;
+}
+
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #f0e5df;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(70, 35, 35, 0.05);
+}
+
+.admin-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 23px;
+}
+
+.admin-stat-info {
+  min-width: 0;
+}
+
+.admin-stat-info p {
+  margin: 0 0 7px;
+  color: #806d6d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-stat-info h3 {
+  margin: 0 0 5px;
+  color: #781f35;
+  font-size: 22px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.admin-stat-info small {
+  color: #a18e8e;
+  font-size: 11px;
+}
+
+@media (max-width: 900px) {
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .admin-stats-grid {
+    gap: 10px;
+  }
+
+  .admin-stat-card {
+    gap: 9px;
+    padding: 13px 10px;
+  }
+
+  .admin-stat-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+
+  .admin-stat-info p {
+    font-size: 11px;
+  }
+
+  .admin-stat-info h3 {
+    font-size: 17px;
+  }
+
+  .admin-stat-info small {
+    font-size: 10px;
+  }
+}

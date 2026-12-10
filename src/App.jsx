@@ -78,7 +78,15 @@ function App() {
   const [loadingProducts, setLoadingProducts] = useState(true)
   const [productError, setProductError] = useState('')
 
-  const [cart, setCart] = useState([])
+  // Daftar produk yang dipilih untuk dipesan
+  const [selectedItems, setSelectedItems] = useState([])
+
+  // Jumlah produk sementara
+  const [productQuantities, setProductQuantities] = useState({})
+
+  // Menentukan produk yang sedang dipilih jumlahnya
+  const [activeProductId, setActiveProductId] = useState(null)
+
   const [metodePengambilan, setMetodePengambilan] = useState('')
   const [metodePembayaran, setMetodePembayaran] = useState('')
   const [namaPenerima, setNamaPenerima] = useState('')
@@ -177,66 +185,92 @@ function App() {
       return
     }
 
-    setCart([])
+    setSelectedItems([])
+    setProductQuantities({})
+    setActiveProductId(null)
     setOrderSuccess(null)
     alert('Kamu berhasil logout.')
   }
 
-  // Menambahkan produk ke keranjang
-  function addToCart(product) {
+  // Membuka pilihan jumlah setelah klik Beli Sekarang
+  function handleBuyNow(product) {
     if (product.stock <= 0) {
       alert('Maaf, stok produk sedang habis.')
       return
     }
 
-    const existingProduct = cart.find(item => item.id === product.id)
+    setProductQuantities(previous => ({
+      ...previous,
+      [product.id]: 0
+    }))
 
-    if (existingProduct) {
-      if (existingProduct.quantity >= product.stock) {
-        alert('Jumlah pembelian sudah mencapai batas stok.')
-        return
-      }
-
-      setCart(cart.map(item =>
-        item.id === product.id
-          ? { ...item, quantity: item.quantity + 1 }
-          : item
-      ))
-    } else {
-      setCart([...cart, { ...product, quantity: 1 }])
-    }
+    setActiveProductId(product.id)
   }
 
-  // Menambah jumlah produk
-  function increaseQuantity(id) {
-    setCart(cart.map(item => {
-      if (item.id === id) {
-        if (item.quantity >= item.stock) {
-          alert('Jumlah pembelian sudah mencapai batas stok.')
-          return item
-        }
+  // Mengubah jumlah produk
+  function changeProductQuantity(product, change) {
+    const currentQuantity = productQuantities[product.id] ?? 0
+    const newQuantity = currentQuantity + change
 
-        return { ...item, quantity: item.quantity + 1 }
-      }
+    if (newQuantity < 0) return
 
-      return item
+    if (newQuantity > product.stock) {
+      alert('Jumlah pembelian sudah mencapai batas stok.')
+      return
+    }
+
+    setProductQuantities(previous => ({
+      ...previous,
+      [product.id]: newQuantity
     }))
   }
 
-  // Mengurangi jumlah produk
-  function decreaseQuantity(id) {
-    setCart(cart
-      .map(item =>
-        item.id === id
-          ? { ...item, quantity: item.quantity - 1 }
-          : item
+  // Menambahkan produk ke Form Pemesanan
+  function handleAddToOrder(product) {
+    const quantity = productQuantities[product.id] ?? 0
+
+    if (quantity <= 0) {
+      alert('Silakan tentukan jumlah produk terlebih dahulu.')
+      return
+    }
+
+    if (quantity > product.stock) {
+      alert('Jumlah pembelian melebihi stok yang tersedia.')
+      return
+    }
+
+    setSelectedItems(previous => {
+      const existingProduct = previous.find(
+        item => item.id === product.id
       )
-      .filter(item => item.quantity > 0)
-    )
+
+      if (existingProduct) {
+        return previous.map(item =>
+          item.id === product.id
+            ? { ...product, quantity }
+            : item
+        )
+      }
+
+      return [
+        ...previous,
+        { ...product, quantity }
+      ]
+    })
+
+    setActiveProductId(null)
+    setOrderSuccess(null)
+
+    setTimeout(() => {
+      document.getElementById('checkout')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      })
+    }, 100)
   }
 
-  // Menghitung subtotal keranjang
-  const totalBelanja = cart.reduce((total, item) => {
+  // Menghitung total belanja
+  const totalBelanja = selectedItems.reduce((total, item) => {
     return total + Number(item.price) * item.quantity
   }, 0)
 
@@ -246,17 +280,12 @@ function App() {
   // Total pembayaran
   const totalPembayaran = totalBelanja + biayaPengiriman
 
-  const jumlahKeranjang = cart.reduce(
-    (sum, item) => sum + item.quantity,
-    0
-  )
-
   // Membuat pesanan ke Supabase
   async function handleCheckout(e) {
     e.preventDefault()
 
-    if (cart.length === 0) {
-      alert('Keranjang masih kosong.')
+    if (selectedItems.length === 0) {
+      alert('Silakan pilih produk terlebih dahulu.')
       return
     }
 
@@ -281,7 +310,6 @@ function App() {
     setSubmittingOrder(true)
     setOrderSuccess(null)
 
-    // Menyimpan data untuk bukti pesanan
     const receiptData = {
       customer_name: namaPenerima.trim(),
       phone: nomorWhatsApp.trim(),
@@ -289,7 +317,7 @@ function App() {
       delivery_address: alamatPengiriman.trim(),
       payment_method: metodePembayaran,
       notes: catatan.trim(),
-      items: cart.map(item => ({
+      items: selectedItems.map(item => ({
         id: item.id,
         name: item.name,
         price: Number(item.price),
@@ -301,7 +329,7 @@ function App() {
       created_at: new Date().toISOString()
     }
 
-    const items = cart.map(item => ({
+    const items = selectedItems.map(item => ({
       product_id: item.id,
       quantity: item.quantity
     }))
@@ -334,8 +362,10 @@ function App() {
       }
     })
 
-    // Mengosongkan keranjang dan formulir
-    setCart([])
+    // Mengosongkan pilihan produk dan formulir
+    setSelectedItems([])
+    setProductQuantities({})
+    setActiveProductId(null)
     setNamaPenerima('')
     setNomorWhatsApp('')
     setAlamatPengiriman('')
@@ -416,7 +446,9 @@ function App() {
   // Kembali ke beranda
   function backToHome() {
     setOrderSuccess(null)
-    setCart([])
+    setSelectedItems([])
+    setProductQuantities({})
+    setActiveProductId(null)
     setNamaPenerima('')
     setNomorWhatsApp('')
     setAlamatPengiriman('')
@@ -499,10 +531,6 @@ function App() {
             </button>
           )}
 
-          <a href="#keranjang" className="cart-button">
-            <span>🛒</span> Keranjang ({jumlahKeranjang})
-          </a>
-
           <button
             className="logout-button"
             onClick={handleLogout}
@@ -543,88 +571,110 @@ function App() {
           <p>Belum ada produk yang tersedia.</p>
         ) : (
           <div className="product-list">
-            {products.map(product => (
-              <div className="product-card" key={product.id}>
-                <img
-                  src={product.image_url || '/images/placeholder.jpg'}
-                  alt={product.name}
-                />
+            {products.map(product => {
+              const quantity = productQuantities[product.id] ?? 0
+              const isSelecting = activeProductId === product.id
 
-                <h3>{product.name}</h3>
-                <p>{product.description}</p>
+              return (
+                <div className="product-card" key={product.id}>
+                  <img
+                    src={product.image_url || '/images/placeholder.jpg'}
+                    alt={product.name}
+                  />
 
-                <p className="price">
-                  {formatRupiah(product.price)}
-                </p>
+                  <h3>{product.name}</h3>
+                  <p>{product.description}</p>
 
-                <p>Stok: {product.stock}</p>
+                  <p className="price">
+                    {formatRupiah(product.price)}
+                  </p>
 
-                <button
-                  onClick={() => addToCart(product)}
-                  disabled={product.stock <= 0}
-                >
-                  {product.stock > 0 ? 'Beli Sekarang' : 'Stok Habis'}
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+                  <p>Stok: {product.stock}</p>
 
-      {/* KERANJANG */}
-      <section id="keranjang">
-        <h2>Keranjang Belanja</h2>
+                  {/* PILIHAN JUMLAH MUNCUL SETELAH KLIK BELI */}
+                  {isSelecting ? (
+                    <>
+                      <div className="quantity-control">
+                        <button
+                          type="button"
+                          onClick={() => changeProductQuantity(product, -1)}
+                          disabled={quantity <= 0}
+                        >
+                          −
+                        </button>
 
-        {cart.length === 0 ? (
-          <p>Keranjang masih kosong.</p>
-        ) : (
-          <div className="product-list">
-            {cart.map(item => (
-              <div className="product-card" key={item.id}>
-                <h3>{item.name}</h3>
-                <p>{item.description}</p>
+                        <span>{quantity}</span>
 
-                <p className="price">
-                  {formatRupiah(item.price)}
-                </p>
+                        <button
+                          type="button"
+                          onClick={() => changeProductQuantity(product, 1)}
+                          disabled={quantity >= product.stock}
+                        >
+                          +
+                        </button>
+                      </div>
 
-                <div className="quantity-control">
-                  <button onClick={() => decreaseQuantity(item.id)}>
-                    −
-                  </button>
-
-                  <span>{item.quantity}</span>
-
-                  <button
-                    onClick={() => increaseQuantity(item.id)}
-                    disabled={item.quantity >= item.stock}
-                  >
-                    +
-                  </button>
+                      <button
+                        type="button"
+                        onClick={() => handleAddToOrder(product)}
+                        disabled={quantity <= 0}
+                      >
+                        Tambahkan ke Pesanan
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleBuyNow(product)}
+                      disabled={product.stock <= 0}
+                    >
+                      {product.stock <= 0
+                        ? 'Stok Habis'
+                        : 'Beli Sekarang'}
+                    </button>
+                  )}
                 </div>
-
-                <p className="price">
-                  Subtotal: {formatRupiah(Number(item.price) * item.quantity)}
-                </p>
-              </div>
-            ))}
+              )
+            })}
           </div>
-        )}
-
-        <p className="price">
-          Total Belanja: {formatRupiah(totalBelanja)}
-        </p>
-
-        {cart.length > 0 && (
-          <a href="#checkout" className="cart-button">
-            Checkout
-          </a>
         )}
       </section>
 
-      {/* CHECKOUT */}
+      {/* FORM PEMESANAN - TETAP SEPERTI SEMULA */}
       <section id="checkout">
         <h2>Form Pemesanan</h2>
+
+        {selectedItems.length === 0 && !orderSuccess && (
+          <p>Silakan pilih produk terlebih dahulu pada halaman Produk.</p>
+        )}
+
+        {/* DAFTAR PRODUK YANG DIPILIH */}
+        {selectedItems.length > 0 && (
+          <div className="selected-order">
+            <h3>Produk yang Dipesan</h3>
+
+            {selectedItems.map(item => (
+              <div
+                key={item.id}
+                className="checkout-total-row"
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  marginBottom: '12px'
+                }}
+              >
+                <span>
+                  {item.name} × {item.quantity}
+                </span>
+
+                <strong>
+                  {formatRupiah(Number(item.price) * item.quantity)}
+                </strong>
+              </div>
+            ))}
+          </div>
+        )}
 
         <form onSubmit={handleCheckout}>
           <label>Nama Lengkap</label>
@@ -706,7 +756,7 @@ function App() {
 
           <button
             type="submit"
-            disabled={submittingOrder || cart.length === 0}
+            disabled={submittingOrder || selectedItems.length === 0}
           >
             {submittingOrder ? 'Menyimpan Pesanan...' : 'Buat Pesanan'}
           </button>
@@ -975,38 +1025,28 @@ function App() {
                   </p>
                 </div>
 
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  gap: '12px',
-                  flexWrap: 'wrap',
-                  marginTop: '16px'
-                }}>
-                  </div>
+                <div className="receipt-actions">
+                  <button
+                    type="button"
+                    className="receipt-download-button"
+                    onClick={downloadReceipt}
+                    disabled={downloadingReceipt}
+                  >
+                    <span>↓</span>
+                    {downloadingReceipt
+                      ? 'Menyiapkan Gambar...'
+                      : 'Simpan Bukti Pesanan'}
+                  </button>
 
-<div className="receipt-actions">
-  <button
-    type="button"
-    className="receipt-download-button"
-    onClick={downloadReceipt}
-    disabled={downloadingReceipt}
-  >
-    <span>↓</span>
-    {downloadingReceipt
-      ? 'Menyiapkan Gambar...'
-      : 'Simpan Bukti Pesanan'}
-  </button>
-
-  <button
-    type="button"
-    className="receipt-home-button"
-    onClick={backToHome}
-  >
-    <span>⌂</span>
-    Kembali ke Beranda
-  </button>
-</div>
-
+                  <button
+                    type="button"
+                    className="receipt-home-button"
+                    onClick={backToHome}
+                  >
+                    <span>⌂</span>
+                    Kembali ke Beranda
+                  </button>
+                </div>
               </>
             )}
           </div>
