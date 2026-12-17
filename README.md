@@ -16,8 +16,7 @@ Frozen Food Order merupakan aplikasi pemesanan makanan beku berbasis website yan
 
 ## Screenshot Hasil Web App Frozen Food Order
 
-<img width="390" height="374" alt="Screenshot 2026-12-16 204328" src="https://github.com/user-attachments/assets/7687a05c-528e-4648-9dbe-4c92cff695a2" />
-
+<img width="1040" height="1524" alt="Bukti-Pesanan-FFO-20261216-1441CF30" src="https://github.com/user-attachments/assets/07facd1a-2c1f-46fe-8719-c621bb445659" />
 
 ## Link Project
 Link project Frozen Food Order:
