@@ -22,7 +22,7 @@ Frozen Food Order merupakan aplikasi pemesanan makanan beku berbasis website yan
 ## Link Project
 Link project Frozen Food Order:
 
-https://frozen-food-order.frozenfood.workers.dev
+(https://frozen-food-order.frozenfood.workers.dev/)
 
 ## Demo Live Web App
 
